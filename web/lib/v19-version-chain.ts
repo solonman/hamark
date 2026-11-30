@@ -520,6 +520,43 @@ export async function loadV19VersionChain(
   };
 }
 
+export type V19OwnVersionForExport = {
+  caseTitle: string;
+  number: number;
+  baseNumber: number | null;
+  baseIsFinal: boolean;
+  ownerName: string;
+  payload: V04DraftPayloadV1;
+};
+
+/**
+ * 「导出我的拉片」（docs/29）只读调用者**自己的**个人版本：不接受版本参数，
+ * 别人的版本、集成版、点评版一律拿不到。没有自己的真实版本返回 null
+ * （虚拟 v1 不算——编辑任一处就会物化成真实版本）。
+ */
+export async function loadV19OwnVersionForExport(
+  db: DbClient,
+  videoId: string,
+  actor: V04Actor,
+): Promise<V19OwnVersionForExport | null> {
+  await assertCaseAvailable(db, videoId);
+  const video = await db.prepare(`SELECT title FROM videos WHERE id = ?`)
+    .bind(videoId).first<{ title: string | null } & QueryResultRow>();
+  const caseTitle = video?.title ?? "";
+  const workspace = await workspaceForVideo(db, videoId);
+  if (!workspace) return null;
+  const own = await findVersionByOwner(db, workspace.id, actor.userId);
+  if (!own) return null;
+  return {
+    caseTitle,
+    number: Number(own.version_number),
+    baseNumber: own.base_version_number == null ? null : Number(own.base_version_number),
+    baseIsFinal: Boolean(own.base_is_final),
+    ownerName: own.owner_name_snapshot,
+    payload: parseJsonPayload(own.payload_json),
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Write path.
 // ---------------------------------------------------------------------------

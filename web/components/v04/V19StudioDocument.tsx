@@ -144,6 +144,13 @@ export type V19StudioDocumentProps = {
    * 提案里的处，只可能是生成后手改出来的，同样标「已手改」。缺省即普通版本的样子。
    */
   reviewBasis?: ReadonlyMap<string, V19ReviewBasisEntry>;
+  /**
+   * 「导出我的拉片」（docs/29）：只在看的是自己的版本时传入，第二模块标题栏
+   * 出现「导出分镜表」。缺省即不渲染（别人的版本、集成版、点评版、只读页）。
+   */
+  onExportShots?: () => void;
+  /** 导出请求进行中，按钮置灰防重复点击。 */
+  exportingShots?: boolean;
 };
 
 // ---------------------------------------------------------------------------
@@ -444,6 +451,8 @@ export default function V19StudioDocument({
   final,
   caseTitle,
   reviewBasis,
+  onExportShots,
+  exportingShots = false,
 }: V19StudioDocumentProps): JSX.Element {
   const setFactText = (key: "commercialIntent" | "storySummary" | "creativeMotif" | "tensionButton" | "creativeThinkingChain" | "carrierExplanation" | "creativeContract" | "gradeReason") =>
     (value: string) => onChange((next) => { next[key] = value; });
@@ -687,11 +696,14 @@ export default function V19StudioDocument({
     return finalTraceRenderProps(trace, final, deriveV19ReviewCarrierRows(final.reviewCandidates)).after ?? null;
   }
 
-  function moduleHeader(number: number, eyebrow: string, title: string): ReactNode {
+  function moduleHeader(number: number, eyebrow: string, title: string, actions?: ReactNode): ReactNode {
+    const toggle = (
+      <button type="button" onClick={() => onToggleModule(number)}>{collapsedModules.has(number) ? "展开" : "收起"}</button>
+    );
     return (
       <header className={styles.stickyModuleHeader}>
         <div><small>{eyebrow}</small><h2>{title}</h2></div>
-        <button type="button" onClick={() => onToggleModule(number)}>{collapsedModules.has(number) ? "展开" : "收起"}</button>
+        {actions ? <div className={styles.moduleHeaderActions}>{actions}{toggle}</div> : toggle}
       </header>
     );
   }
@@ -849,7 +861,12 @@ export default function V19StudioDocument({
     const collapsed = collapsedModules.has(2);
     return (
       <section className={styles.readingModule} id="module-2">
-        {moduleHeader(2, "MODULE 02", "第二模块｜脚本反写")}
+        {moduleHeader(2, "MODULE 02", "第二模块｜脚本反写", onExportShots && (
+          <button type="button" data-v19-export-shots disabled={exportingShots}
+            title="把你自己版本的分镜（桥段与镜头）导出为 Excel 表格" onClick={onExportShots}>
+            {exportingShots ? "导出中…" : "导出分镜表"}
+          </button>
+        ))}
         {!collapsed && !readOnly && nonCompliantStartCount > 0 && (
           // 换规则不等于可以改写别人写下的时间：只报告，由人决定要不要重排。
           <div className={styles.timelineNotice}>

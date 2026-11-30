@@ -448,6 +448,7 @@ export default function V04StudioClient({
   const [currentAudioReviewError, setCurrentAudioReviewError] = useState<{ id: string; message: string } | null>(null);
   const [currentAudioReviewReload, setCurrentAudioReviewReload] = useState(0);
   const audioReviewAnnouncedRef = useRef(new Set<string>());
+  const [exportingShots, setExportingShots] = useState(false);
 
   const pushToast = useCallback((text: string) => {
     const id = crypto.randomUUID();
@@ -1091,6 +1092,45 @@ export default function V04StudioClient({
     const entering = current.versions.find((version) => version.id === versionId);
     void switchToVersion(versionId, { compare: entering?.kind === "AUDIO_REVIEW" });
   }, [saveStatus.kind, commitSaveAttempt, switchToVersion, pushToast]);
+
+  // 导出我的拉片（docs/29）：服务端只认调用者自己的版本，所以先等本页修改落库，
+  // 否则导出的表会缺最后一笔。用 fetch 而不是直接跳转：失败时留在页面上给提示。
+  const exportShots = useCallback(async () => {
+    const dirty = saveCoordinatorRef.current.isRunning || editVersionRef.current > saveCoordinatorRef.current.savedVersion;
+    if (dirty) {
+      if (saveStatus.kind === "ERROR") void saveCoordinatorRef.current.flush(commitSaveAttempt);
+      pushToast("当前修改仍在保存，请稍候完成后再导出。");
+      return;
+    }
+    setExportingShots(true);
+    try {
+      const response = await fetch(`/api/videos/${encodeURIComponent(videoId)}/analysis/v19/export`, {
+        credentials: "same-origin",
+        cache: "no-store",
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null) as { error?: { message?: string }; message?: string } | null;
+        pushToast(body?.error?.message ?? body?.message ?? "导出没有成功，请稍后重试。");
+        return;
+      }
+      const blob = await response.blob();
+      const disposition = response.headers.get("content-disposition") ?? "";
+      const encoded = /filename\*=UTF-8''([^;]+)/i.exec(disposition)?.[1];
+      const fileName = encoded ? decodeURIComponent(encoded) : "分镜表.xlsx";
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    } catch {
+      pushToast("导出没有成功，请检查网络后重试。");
+    } finally {
+      setExportingShots(false);
+    }
+  }, [saveStatus.kind, commitSaveAttempt, pushToast, videoId]);
 
   // Default base for "create my version" — computed at render time, not via
   // an effect: `createBaseId` state only holds an explicit user choice from
@@ -2208,6 +2248,10 @@ export default function V04StudioClient({
             }}
             final={finalContext}
             reviewBasis={isReviewVersionView && diffOn ? reviewBasis : undefined}
+            onExportShots={!isFinalVersionView && model.myVersionId !== null && model.current.id === model.myVersionId
+              ? () => { void exportShots(); }
+              : undefined}
+            exportingShots={exportingShots}
           />
           {/* 打分放在正文末尾：读完整份作业才谈得上给分。集成版、点评版都不评分——
               星级只锚定个人版本，`review.canRate` 与集成版／点评版视角都会关掉它（docs/25 二、8）。 */}

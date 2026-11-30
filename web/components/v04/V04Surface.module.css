@@ -223,6 +223,8 @@
 .readingModule > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 22px; border-bottom: 1px solid var(--v04-line); }
 .readingModule > header h2 { margin: 0; color: var(--v04-subject); font-size: 18px; }
 .readingModule > header button { border: 1px solid var(--v04-line); border-radius: 999px; background: transparent; color: var(--v04-ink); padding: 7px 11px; }
+.readingModule > header .moduleHeaderActions { display: flex; align-items: center; gap: 8px; }
+.readingModule > header button:disabled { opacity: .55; cursor: progress; }
 .readingGroup { padding: 20px 24px 28px; }
 .readingGroup + .readingGroup { border-top: 5px solid var(--v04-gutter); }
 .readingGroup > header { display: flex; gap: 16px; align-items: center; margin-bottom: 15px; }
