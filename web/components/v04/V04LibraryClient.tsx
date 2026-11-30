@@ -37,6 +37,8 @@ import type { ReportReplaceTarget } from "@/lib/report-library-view";
 import VisualLibrary from "@/components/visual/VisualLibrary";
 import VisualUploadDialog from "@/components/visual/VisualUploadDialog";
 import RetroLibrary from "@/components/retro/RetroLibrary";
+import LibraryDensityToggle, { persistLibraryDensity } from "@/components/shared/LibraryDensityToggle";
+import { DEFAULT_LIBRARY_DENSITY, type LibraryDensity } from "@/lib/library-density";
 import styles from "./V04Surface.module.css";
 
 /** 卡片上的时间只需要「哪天几点」，精确到秒反而挤占版面。 */
@@ -174,7 +176,7 @@ function CaseRating({ engagement }: { engagement: CaseEngagement }) {
   );
 }
 
-export default function V04LibraryClient({ viewerName, formal = false, user, reportLibraryEnabled = false, visualLibraryEnabled = false, retroLibraryEnabled = false, worksLibraryUrl = null }: {
+export default function V04LibraryClient({ viewerName, formal = false, user, reportLibraryEnabled = false, visualLibraryEnabled = false, retroLibraryEnabled = false, worksLibraryUrl = null, initialDensity = DEFAULT_LIBRARY_DENSITY }: {
   viewerName: string;
   formal?: boolean;
   user?: UserMenuUser;
@@ -186,6 +188,8 @@ export default function V04LibraryClient({ viewerName, formal = false, user, rep
   retroLibraryEnabled?: boolean;
   /** 作品库（AdVault）的入口（docs/27 3.1）：不是页签，点了在新标签页打开 AdVault；null 代表开关关着，这一项不出现。 */
   worksLibraryUrl?: string | null;
+  /** 卡片大小偏好（cookie），由服务端读好传进来，首屏就是对的大小。 */
+  initialDensity?: LibraryDensity;
 }) {
   const tabToken = useRef(`v04-library-${crypto.randomUUID()}`);
   const [cases, setCases] = useState<V04LibraryCase[]>([]);
@@ -211,6 +215,13 @@ export default function V04LibraryClient({ viewerName, formal = false, user, rep
   // 客户需求复盘库：顶栏「新建案例」打开的对话框由 RetroLibrary 自己渲染（部门提示要用它的数据），这里只管开关。
   const [retroNewOpen, setRetroNewOpen] = useState(false);
   const [weeklyView, setWeeklyView] = useState(false);
+  // 卡片大小四个库共用一份：挂在 <main> 的 data 属性上，各库的样式按它切换。
+  const [density, setDensityState] = useState<LibraryDensity>(initialDensity);
+  const setDensity = useCallback((next: LibraryDensity) => {
+    setDensityState(next);
+    persistLibraryDensity(next);
+  }, []);
+  const densityToggle = <LibraryDensityToggle density={density} onChange={setDensity} />;
   // 同一张卡片上一次请求还没回来就别再发一次；换一张卡片随便点，不互相挡。
   const favoriteInFlight = useRef(new Set<string>());
   // 收藏这类「这一下没生效」的话要弹在眼前：用户是在页面深处点的卡片，
@@ -430,7 +441,7 @@ export default function V04LibraryClient({ viewerName, formal = false, user, rep
     </article>;
   };
 
-  return <main className={styles.surface} data-v04-page="library" data-v04-layout="two-column-banner" data-library-tab={library}>
+  return <main className={styles.surface} data-v04-page="library" data-v04-layout="two-column-banner" data-library-tab={library} data-library-density={density}>
     <header className={styles.siteHeader} data-v04-formal-header={formal || undefined}>
       <Link href={formal ? "/" : "/v04-shadow"} className={styles.brandWordmark}><b>R:</b><span>RE:VERSE</span><small>反写</small></Link>
       <nav className={styles.siteNav} aria-label="站点导航">
@@ -461,6 +472,7 @@ export default function V04LibraryClient({ viewerName, formal = false, user, rep
     {library === "REPORT" ? (reportLibraryEnabled ? (
       <ReportLibrary
         refreshToken={reportRefreshToken}
+        densityToggle={densityToggle}
         onRequestUpload={(replacing) => setReportUploadRequest({ replacing: replacing ?? null })}
       />
     ) : <>
@@ -474,6 +486,7 @@ export default function V04LibraryClient({ viewerName, formal = false, user, rep
     </>) : library === "VISUAL" ? (visualLibraryEnabled ? (
       <VisualLibrary
         refreshToken={visualRefreshToken}
+        densityToggle={densityToggle}
         revealCaseId={visualRevealCaseId}
         onRevealed={() => setVisualRevealCaseId(null)}
         onRequestUpload={() => setVisualUploadOpen(true)}
@@ -490,6 +503,7 @@ export default function V04LibraryClient({ viewerName, formal = false, user, rep
     </>) : library === "RETRO" ? (retroLibraryEnabled ? (
       <RetroLibrary
         refreshToken={0}
+        densityToggle={densityToggle}
         newCaseOpen={retroNewOpen}
         onNewCaseClose={() => setRetroNewOpen(false)}
         onRequestNew={() => setRetroNewOpen(true)}
@@ -533,6 +547,7 @@ export default function V04LibraryClient({ viewerName, formal = false, user, rep
               顺序已变 · 重新排序
             </button>
           ) : null}
+          {densityToggle}
           <label className={styles.librarySearch}><span aria-hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><circle cx="7.2" cy="7.2" r="4.6"/><path d="M10.6 10.6 14 14"/></svg></span><input aria-label="搜索案例" value={query} onCompositionStart={() => setComposing(true)} onCompositionEnd={(event) => { setComposing(false); setQuery(event.currentTarget.value); setCommittedQuery(event.currentTarget.value); }} onChange={(event) => { setQuery(event.target.value); if (!composing) setCommittedQuery(event.target.value); }} placeholder="搜索片名、品牌或标签" /></label>
         </div>
       </section>

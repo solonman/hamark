@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { libraryCountLabel } from "@/lib/library-count";
 import { retroApi, retroReasonText } from "@/lib/retro-client";
 import { formatRetroMonth, type RetroLibraryResponse } from "@/lib/retro-model";
@@ -31,12 +31,15 @@ const POLL_INTERVAL_MS = 10_000;
  */
 export default function RetroLibrary({
   refreshToken,
+  densityToggle,
   newCaseOpen,
   onNewCaseClose,
   onRequestNew,
 }: {
   /** 每次变化都触发一次完整重新加载。 */
   refreshToken: number;
+  /** 「小图显示」开关：大小偏好四个库共用，由上层 V04LibraryClient 统一管着，这里只负责摆进工具栏。 */
+  densityToggle?: ReactNode;
   newCaseOpen: boolean;
   onNewCaseClose: () => void;
   /** 空状态里的「新建案例」：和顶栏按钮是同一个入口。 */
@@ -135,6 +138,7 @@ export default function RetroLibrary({
             <option value="ALL">全部部门</option>
             {departments.map((name) => <option key={name} value={name}>{name}</option>)}
           </select>
+          {densityToggle}
           <label className={`${v04.librarySearch} ${styles.toolbarSearch}`}>
             <span aria-hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><circle cx="7.2" cy="7.2" r="4.6"/><path d="M10.6 10.6 14 14"/></svg></span>
             <input

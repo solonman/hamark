@@ -477,3 +477,11 @@
 /* 预览弹层里的大图放进共用的缩放舞台（components/shared/ZoomStage）：100% = 适应窗口。
    (0,2,0) 压过 .viewerImage img 的 width/height:100%，否则缩放尺寸按整个框算。 */
 .root .zoomImg { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; will-change: transform; }
+
+/* 小图显示（见 V04Surface.module.css 同名段落）：文字封面的客户名按卡片宽度重新定字号，回合轨迹和录音标记贴边。 */
+:global([data-library-density="compact"]) .coverClient { left: 14px; right: 14px; font-size: 26px; }
+:global([data-library-density="compact"]) .coverClient small { margin-bottom: 5px; font-size: 9px; }
+:global([data-library-density="compact"]) .coverTrack { left: 10px; right: 10px; bottom: 10px; }
+:global([data-library-density="compact"]) .coverRec { top: 8px; right: 8px; padding: 3px 7px; }
+:global([data-library-density="compact"]) .coverPhotoClient { left: 12px; right: 12px; bottom: 34px; font-size: 15px; }
+:global([data-library-density="compact"]) .caseSummary { margin-top: 7px; font-size: 12px; -webkit-line-clamp: 1; }

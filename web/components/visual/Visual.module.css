@@ -200,3 +200,7 @@
 /* 大图查看放进共用的缩放舞台（components/shared/ZoomStage，2026-10-21）：100% = 适应窗口。
    两个类名把优先级提到 (0,2,0)，压过 .viewerImage img 的 width/height:100%。 */
 .viewerImage .zoomImg { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; background: transparent; will-change: transform; }
+
+/* 小图显示（见 V04Surface.module.css 同名段落）：播放圆同视频库缩到 40px，摘要只留一行。 */
+:global([data-library-density="compact"]) .coverPlay { width: 40px; height: 40px; font-size: 12px; }
+:global([data-library-density="compact"]) .caseSummary { margin-top: 7px; font-size: 12px; -webkit-line-clamp: 1; }

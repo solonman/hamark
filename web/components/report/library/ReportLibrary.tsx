@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   CASE_BALLOT_EXHAUSTED_MESSAGE,
   ballotHint,
@@ -62,10 +62,13 @@ async function fetchReportEngagement(
 
 export default function ReportLibrary({
   refreshToken,
+  densityToggle,
   onRequestUpload,
 }: {
   /** 每次变化都触发一次完整重新加载；上传对话框成功后由上层把它加一，让新报告出现在列表里。 */
   refreshToken: number;
+  /** 「小图显示」开关：大小偏好四个库共用，由上层 V04LibraryClient 统一管着，这里只负责摆进工具栏。 */
+  densityToggle?: ReactNode;
   /** 不传 replacing 就是普通新建；「改传 PDF」会带上旧报告的预填信息，交给上层决定怎么打开对话框。 */
   onRequestUpload: (replacing?: ReportReplaceTarget) => void;
 }) {
@@ -324,6 +327,7 @@ export default function ReportLibrary({
               顺序已变 · 重新排序
             </button>
           ) : null}
+          {densityToggle}
           <label className={v04.librarySearch}>
             <span aria-hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><circle cx="7.2" cy="7.2" r="4.6"/><path d="M10.6 10.6 14 14"/></svg></span>
             <input

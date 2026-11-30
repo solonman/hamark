@@ -64,7 +64,7 @@
 /* demo 的禁用态就是 .enter 本体套 opacity:.45 + pointer-events:none（demo 第 118 行），
    不是另配一套更淡的配色；pointer-events:none 挡住鼠标点击，但键盘 Tab+Enter 仍能触发
    （见 demo 第 251 行的 data-enter 委托——键盘激活不走指针命中测试）。 */
-.enterPillDisabled {
+.enterPillDisabled.enterPillDisabled {
   display: inline-flex; align-items: center; min-height: 38px;
   border: 1px solid rgb(var(--v04-fg-rgb) / .22); border-radius: 999px;
   background: rgb(var(--v04-bg-rgb) / .88); color: var(--v04-ink);
@@ -78,7 +78,9 @@
    是线上「等待转换报告删不掉」的补丁）。demo 里这一组按钮明显比 .enter 轻：细边、无底色、
    不加粗，跟主按钮拉开一档视觉权重。 */
 .retryGroup { display: inline-flex; flex-wrap: wrap; gap: 6px; }
-.retryButton {
+/* 类名写两遍把优先级抬到 (0,2,0)：卡片渲染在 V04 的 .surface 壳里，壳上的
+   `.surface button { font: inherit }`（0,1,1）会把单类名的字号压回 14px。 */
+.retryButton.retryButton {
   border: 1px solid var(--v04-line); border-radius: 999px;
   background: none; color: var(--v04-muted);
   padding: 6px 11px; font-size: 10.5px; cursor: pointer;
@@ -154,3 +156,11 @@
 .uploadGo:disabled { opacity: .4; cursor: not-allowed; }
 
 /* toast 已提炼到 components/shared/LibraryToast.module.css，两个库共用。 */
+/* 小图显示（见 V04Surface.module.css 同名段落）：封面上的叠字贴边收一点，状态说明字号跟着降。 */
+:global([data-library-density="compact"]) .coverFormat { top: 8px; left: 8px; padding: 3px 7px; }
+:global([data-library-density="compact"]) .coverPages { right: 8px; bottom: 8px; font-size: 10px; }
+:global([data-library-density="compact"]) .coverState { left: 9px; right: 9px; bottom: 9px; gap: 5px; }
+:global([data-library-density="compact"]) .coverState b { font-size: 11px; }
+:global([data-library-density="compact"]) .coverState small { font-size: 9.5px; }
+:global([data-library-density="compact"]) .enterPillDisabled.enterPillDisabled { min-height: 30px; padding: 0 11px; font-size: 10px; }
+:global([data-library-density="compact"]) .retryButton.retryButton { padding: 5px 9px; font-size: 10px; }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { getDbClient } from "@/db";
 import { isAppAdmin } from "@/lib/admin";
 import { requirePageUser } from "@/lib/current-user";
@@ -7,6 +7,7 @@ import { isReportFeatureEnabled } from "@/lib/report-model";
 import { isVisualFeatureEnabled } from "@/lib/visual-contract";
 import { isRetroFeatureEnabled } from "@/lib/retro-model";
 import { worksLibraryUrl } from "@/lib/works/config";
+import { LIBRARY_DENSITY_COOKIE, parseLibraryDensity } from "@/lib/library-density";
 import { canAccessV04Surface } from "@/lib/v04-gray-access";
 import V04LibraryClient from "@/components/v04/V04LibraryClient";
 import V04BrowserCompatibilityGate from "@/components/v04/V04BrowserCompatibilityGate";
@@ -48,6 +49,7 @@ export default async function Home() {
           visualLibraryEnabled={isVisualFeatureEnabled()}
           retroLibraryEnabled={isRetroFeatureEnabled()}
           worksLibraryUrl={worksLibraryUrl()}
+          initialDensity={parseLibraryDensity((await cookies()).get(LIBRARY_DENSITY_COOKIE)?.value)}
         />
       </V04BrowserCompatibilityGate>
     );

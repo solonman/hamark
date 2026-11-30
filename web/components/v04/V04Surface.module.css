@@ -1360,3 +1360,30 @@ input.editableTimecode { padding: 5px 8px; }
 .finalTraceRowReview .finalTraceVersion { color: var(--v04-subject); }
 .surface .finalTraceAdoptReview { border-color: rgb(var(--v04-subject-rgb) / .6); color: var(--v04-subject); }
 .surface .finalTraceAdoptReview:hover { background: rgb(var(--v04-subject-rgb) / .14); }
+
+/* ---------------- 小图显示（四个库共用）：<main data-library-density="compact"> ----------------
+   大图是两列，一屏只看得到两张封面；小图按每张至少 260px 自动排，1340 宽正好一行四张。
+   只缩封面上的叠字、播放圆和卡片正文的字号间距，卡片里的东西一样不少——收藏、评级、
+   进入工作台这些入口小图下照样能点。报告／公共视觉／复盘各自封面上的叠字在各自的样式文件里缩。 */
+.surface[data-library-density="compact"] .caseGrid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 26px 16px; }
+.surface[data-library-density="compact"] .posterBrand { top: 10px; left: 10px; }
+.surface[data-library-density="compact"] .posterDuration { right: 10px; bottom: 9px; }
+.surface[data-library-density="compact"] .playButton { width: 40px !important; height: 40px; font-size: 12px !important; }
+.surface[data-library-density="compact"] .caseBody { padding-top: 10px; }
+.surface[data-library-density="compact"] .caseQuickActions { gap: 6px; margin-bottom: 9px; }
+.surface[data-library-density="compact"] .caseEnterPill,
+.surface[data-library-density="compact"] .caseFavorite { min-height: 30px; padding: 0 11px; font-size: 10px; }
+.surface[data-library-density="compact"] .caseCardMetrics { gap: 7px; }
+.surface[data-library-density="compact"] .caseNumber { margin-bottom: 4px !important; }
+.surface[data-library-density="compact"] .caseTitleStatus { gap: 8px; }
+.surface[data-library-density="compact"] .caseTitleStatus h2 span { font-size: 17px; line-height: 1.15; letter-spacing: -.035em; }
+.surface[data-library-density="compact"] .caseInfoBand { gap: 4px; margin-top: 10px; padding-top: 8px; }
+.surface[data-library-density="compact"] .caseInfoBand > span,
+.surface[data-library-density="compact"] .caseInfoBand > a { padding: 3px 7px; }
+.surface[data-library-density="compact"] .weekSection .caseGrid { padding-bottom: 34px; }
+@media (max-width: 620px) {
+  /* 手机上大图是一列，小图给两列。 */
+  .surface[data-library-density="compact"] .caseGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 10px; }
+  .surface[data-library-density="compact"] .caseQuickActions { margin-top: 0; }
+  .surface[data-library-density="compact"] .caseTitleStatus h2 span { font-size: 15px; }
+}
