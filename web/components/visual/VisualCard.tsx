@@ -91,7 +91,7 @@ function VisualCover({ item, notify }: { item: VisualCaseListItem; notify: (mess
 
   if (ready) {
     return (
-      <Link href={visualDetailHref(item.id)} className={report.cover} data-v04-scheme="dark" aria-label={`查看《${item.title}》`}>
+      <Link href={visualDetailHref(item.id)} target="_blank" rel="noopener noreferrer" className={report.cover} data-v04-scheme="dark" aria-label={`查看《${item.title}》`}>
         {body}
       </Link>
     );
@@ -138,7 +138,7 @@ export default function VisualCard({
 
   let actions: React.ReactNode;
   if (ready) {
-    actions = <Link className={v04.caseEnterPill} href={visualDetailHref(item.id)}>查看案例</Link>;
+    actions = <Link className={v04.caseEnterPill} href={visualDetailHref(item.id)} target="_blank" rel="noopener noreferrer">查看案例</Link>;
   } else if (item.canManage) {
     actions = (
       <span className={report.retryGroup}>

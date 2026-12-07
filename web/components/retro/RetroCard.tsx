@@ -52,7 +52,7 @@ export default function RetroCard({
     <article className={v04.caseCard} data-case-id={card.id}>
       {card.cover ? (
         // 图片封面（规格 10.2）：第一张图片／视频截帧／文档第 1 页，部门 chip、录音标记叠在图上，底部写客户名和回合轨迹。
-        <Link href={href} className={`${report.cover} ${styles.coverPhoto}`} data-v04-scheme="dark" data-cover-kind={card.cover.kind} aria-label={`查看《${card.title}》`}>
+        <Link href={href} target="_blank" rel="noopener noreferrer" className={`${report.cover} ${styles.coverPhoto}`} data-v04-scheme="dark" data-cover-kind={card.cover.kind} aria-label={`查看《${card.title}》`}>
           {/* eslint-disable-next-line @next/next/no-img-element -- 封面来自对象存储签名 URL，不走 next/image 的远程域名白名单 */}
           <img className={report.coverImage} src={card.cover.url} alt="" loading="lazy" />
           <span className={report.coverFormat}>{card.department}</span>
@@ -61,7 +61,7 @@ export default function RetroCard({
           {trackList}
         </Link>
       ) : (
-        <Link href={href} className={`${report.cover} ${styles.coverText}`} data-v04-scheme="dark" aria-label={`查看《${card.title}》`}>
+        <Link href={href} target="_blank" rel="noopener noreferrer" className={`${report.cover} ${styles.coverText}`} data-v04-scheme="dark" aria-label={`查看《${card.title}》`}>
           <span className={report.coverFormat}>{card.department}</span>
           {recBadge}
           <p className={styles.coverClient}><small>CLIENT</small>{card.clientName}</p>
@@ -70,7 +70,7 @@ export default function RetroCard({
       )}
       <div className={v04.caseBody}>
         <div className={v04.caseQuickActions}>
-          <Link className={v04.caseEnterPill} href={href}>查看案例</Link>
+          <Link className={v04.caseEnterPill} href={href} target="_blank" rel="noopener noreferrer">查看案例</Link>
           {card.recording.state === "NONE" ? (
             <button
               type="button"

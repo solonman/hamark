@@ -149,7 +149,7 @@ function ReportCover({ report, notify }: { report: ReportListItemView; notify: (
 
   if (ready) {
     return (
-      <Link href={`/reports/${encodeURIComponent(report.id)}`} className={styles.cover} data-v04-scheme="dark" aria-label={`进入《${report.title}》拆解工作台`}>
+      <Link href={`/reports/${encodeURIComponent(report.id)}`} target="_blank" rel="noopener noreferrer" className={styles.cover} data-v04-scheme="dark" aria-label={`进入《${report.title}》拆解工作台`}>
         {body}
       </Link>
     );
@@ -213,7 +213,7 @@ export default function ReportCard({
       <div className={v04.caseBody}>
         <div className={v04.caseQuickActions}>
           {ready ? (
-            <Link className={v04.caseEnterPill} href={`/reports/${encodeURIComponent(report.id)}`}>进入工作台</Link>
+            <Link className={v04.caseEnterPill} href={`/reports/${encodeURIComponent(report.id)}`} target="_blank" rel="noopener noreferrer">进入工作台</Link>
           ) : report.status === "FAILED" && report.canManage ? (
             <span className={styles.retryGroup}>
               <button

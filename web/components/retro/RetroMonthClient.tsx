@@ -701,7 +701,7 @@ export default function RetroMonthClient({ monthKey, viewerName, user }: {
                     {view.cases.map((row) => {
                       const rec = retroRecordingLabel(row.recording);
                       return (
-                        <Link key={row.id} className={styles.caseRow} href={`/retro/${encodeURIComponent(row.id)}`}>
+                        <Link key={row.id} className={styles.caseRow} href={`/retro/${encodeURIComponent(row.id)}`} target="_blank" rel="noopener noreferrer">
                           <span className={styles.n}>案例 {row.number}</span>
                           <span className={styles.d}>{row.department}</span>
                           <span className={styles.c}>{row.clientName}</span>
